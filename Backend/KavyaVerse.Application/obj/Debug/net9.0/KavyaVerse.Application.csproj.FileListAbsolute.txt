@@ -1,0 +1,15 @@
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\bin\Debug\net9.0\KavyaVerse.Application.deps.json
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\bin\Debug\net9.0\KavyaVerse.Application.dll
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\bin\Debug\net9.0\KavyaVerse.Application.pdb
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\bin\Debug\net9.0\KavyaVerse.Core.dll
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\bin\Debug\net9.0\KavyaVerse.Core.pdb
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\obj\Debug\net9.0\KavyaVerse.Application.csproj.AssemblyReference.cache
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\obj\Debug\net9.0\KavyaVerse.Application.GeneratedMSBuildEditorConfig.editorconfig
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\obj\Debug\net9.0\KavyaVerse.Application.AssemblyInfoInputs.cache
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\obj\Debug\net9.0\KavyaVerse.Application.AssemblyInfo.cs
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\obj\Debug\net9.0\KavyaVerse.Application.csproj.CoreCompileInputs.cache
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\obj\Debug\net9.0\KavyaVer.0594B8D5.Up2Date
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\obj\Debug\net9.0\KavyaVerse.Application.dll
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\obj\Debug\net9.0\refint\KavyaVerse.Application.dll
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\obj\Debug\net9.0\KavyaVerse.Application.pdb
+D:\Rakshesh\KavyaVerse\Backend\KavyaVerse.Application\obj\Debug\net9.0\ref\KavyaVerse.Application.dll

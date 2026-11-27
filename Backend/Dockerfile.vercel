@@ -1,0 +1,27 @@
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+
+COPY KavyaVerse.Core/KavyaVerse.Core.csproj KavyaVerse.Core/
+COPY KavyaVerse.Application/KavyaVerse.Application.csproj KavyaVerse.Application/
+COPY KavyaVerse.Infrastructure/KavyaVerse.Infrastructure.csproj KavyaVerse.Infrastructure/
+COPY KavyaVerse.API/KavyaVerse.API.csproj KavyaVerse.API/
+
+RUN dotnet restore KavyaVerse.API/KavyaVerse.API.csproj
+
+COPY KavyaVerse.Core/ KavyaVerse.Core/
+COPY KavyaVerse.Application/ KavyaVerse.Application/
+COPY KavyaVerse.Infrastructure/ KavyaVerse.Infrastructure/
+COPY KavyaVerse.API/ KavyaVerse.API/
+
+RUN dotnet publish KavyaVerse.API/KavyaVerse.API.csproj -c Release -o /app/publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
+WORKDIR /app
+
+COPY --from=build /app/publish .
+
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://0.0.0.0:80
+EXPOSE 80
+
+ENTRYPOINT ["dotnet", "KavyaVerse.API.dll"]

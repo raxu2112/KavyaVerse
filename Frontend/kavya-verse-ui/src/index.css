@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-royal: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+    --font-display: 'Cormorant Garamond', 'Noto Serif Devanagari', 'Noto Serif Gujarati', Georgia, serif;
+    --font-poetry: 'Lora', 'Noto Serif Devanagari', 'Noto Serif Gujarati', Georgia, serif;
+    --font-sans: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Gujarati', system-ui, sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: rgba(124, 27, 27, 0.2);
+    color: inherit;
+  }
+
+  .dark ::selection {
+    background-color: rgba(217, 155, 56, 0.3);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #7C1B1B;
+    outline-offset: 2px;
+  }
+
+  .dark button:focus-visible,
+  .dark a:focus-visible,
+  .dark input:focus-visible,
+  .dark select:focus-visible,
+  .dark textarea:focus-visible {
+    outline-color: #E8C678;
+  }
+}
+
+.font-royal {
+  font-family: var(--font-royal);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-poetry {
+  font-family: var(--font-poetry);
+}
+
+/* Maharaja Aged Parchment & Candlelit Sheesham Study Backdrop */
+.kavyaverse-backdrop {
+  background-color: #EAD8B5;
+  background-image:
+    radial-gradient(65rem 42rem at 12% 0%, rgba(179, 130, 43, 0.22), transparent 62%),
+    radial-gradient(50rem 36rem at 88% 15%, rgba(124, 27, 27, 0.09), transparent 62%),
+    radial-gradient(60rem 40rem at 50% 95%, rgba(139, 90, 43, 0.14), transparent 70%);
+}
+
+.dark .kavyaverse-backdrop {
+  background-color: #140E0A;
+  background-image:
+    radial-gradient(60rem 40rem at 12% 0%, rgba(217, 155, 56, 0.12), transparent 60%),
+    radial-gradient(48rem 34rem at 90% 18%, rgba(124, 27, 27, 0.16), transparent 60%),
+    radial-gradient(50rem 38rem at 50% 96%, rgba(180, 120, 45, 0.08), transparent 68%);
+}
+
+/* Fine antique paper grain overlay */
+.paper-grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+}
+
+/* Sepia horizontal ink lines for ledger fields & ruled scroll studio */
+.paper-ruled-line {
+  background-image: linear-gradient(to bottom, transparent calc(100% - 13px), rgba(145, 102, 42, 0.36) calc(100% - 13px), rgba(145, 102, 42, 0.36) calc(100% - 12px), transparent calc(100% - 12px));
+}
+
+.dark .paper-ruled-line {
+  background-image: linear-gradient(to bottom, transparent calc(100% - 13px), rgba(217, 155, 56, 0.32) calc(100% - 13px), rgba(217, 155, 56, 0.32) calc(100% - 12px), transparent calc(100% - 12px));
+}
+
+.manuscript-ruled-editor {
+  background-image:
+    linear-gradient(to right, transparent 2.25rem, rgba(124, 27, 27, 0.22) 2.25rem, rgba(124, 27, 27, 0.22) calc(2.25rem + 1px), transparent calc(2.25rem + 1px)),
+    repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(145, 102, 42, 0.2) 28px);
+}
+
+.dark .manuscript-ruled-editor {
+  background-image:
+    linear-gradient(to right, transparent 2.25rem, rgba(217, 155, 56, 0.2) 2.25rem, rgba(217, 155, 56, 0.2) calc(2.25rem + 1px), transparent calc(2.25rem + 1px)),
+    repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(217, 155, 56, 0.1) 28px);
+}
+
+.manuscript-scroll-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 29px,
+    rgba(140, 90, 22, 0.24) 30px
+  );
+}
+
+/* Peacock Quill realistic calligraphy stroke & ink glow */
+@keyframes penWriteBob {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  25% {
+    transform: translate3d(-1px, -3.5px, 0) rotate(-4.5deg);
+  }
+
+  55% {
+    transform: translate3d(1px, 1px, 0) rotate(3deg);
+  }
+
+  80% {
+    transform: translate3d(-0.5px, -2px, 0) rotate(-2deg);
+  }
+
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes penIdleBreath {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  50% {
+    transform: translate3d(0, -2px, 0) rotate(-1.5deg);
+  }
+}
+
+@keyframes inkSplash {
+  0% {
+    transform: translate(-50%, -50%) scale(0.45);
+    opacity: 0.92;
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(2.5);
+    opacity: 0;
+  }
+}
+
+.animate-pen-write {
+  animation: penWriteBob 0.24s ease-out;
+}
+
+.animate-pen-idle {
+  animation: penIdleBreath 2.6s ease-in-out infinite;
+}
+
+.animate-ink-splash {
+  animation: inkSplash 0.42s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .animate-pen-write,
+  .animate-pen-idle,
+  .animate-ink-splash {
+    animation: none;
+  }
+}

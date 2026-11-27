@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+src/assets/hero.png
+src/assets/react.svg
+src/assets/vite.svg
+src/assets/shayari-parchment-sheet.jpg
+src/assets/shayari-vintage-letter.jpg
