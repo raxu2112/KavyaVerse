@@ -1,5 +1,7 @@
 # KavyaVerse
 
+🌐 **Live App:** [https://kavyaverse-alpha.vercel.app/](https://kavyaverse-alpha.vercel.app/)
+
 **KavyaVerse** (*Rajdarbar Literary Sabha*) is a full-stack bilingual/multilingual literature, poetry, Shayari, and personal thoughts publishing platform built with **ASP.NET Core 9**, **Entity Framework Core**, **SQL Server**, and **React 19 + Vite 6 + Tailwind CSS v4**.
 
 ---
