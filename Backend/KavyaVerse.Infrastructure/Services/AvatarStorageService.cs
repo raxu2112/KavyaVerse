@@ -22,7 +22,12 @@ public class AvatarStorageService : IAvatarStorageService
             cancellationToken);
 
         var storedFileName = $"{Guid.NewGuid():N}{extension}";
-        var mimeType = extension == ".png" ? "image/png" : "image/jpeg";
+        var mimeType = extension switch
+        {
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            _ => "image/jpeg"
+        };
         await _storage.SaveAsync($"avatars/{storedFileName}", file.Content, mimeType, cancellationToken);
 
         return $"/api/users/avatars/{storedFileName}";
@@ -42,6 +47,7 @@ public class AvatarStorageService : IAvatarStorageService
         {
             ".jpg" or ".jpeg" => "image/jpeg",
             ".png" => "image/png",
+            ".webp" => "image/webp",
             _ => null
         };
 

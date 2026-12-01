@@ -145,4 +145,51 @@ public class UploadIntegrationTests : IClassFixture<KavyaVerseApiFactory>
         var otherDelete = await otherClient.DeleteAsync($"/api/uploads/{docxFileId}");
         Assert.Equal(HttpStatusCode.Forbidden, otherDelete.StatusCode);
     }
+
+    [Fact]
+    public async Task Update_Profile_Avatar_Supports_Png_Jpg_And_Webp()
+    {
+        var client = await RegisterClientAsync("avatar_writer", "avatar_writer@kavyaverse.test");
+
+        byte[] pngBytes = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=");
+        byte[] jpgBytes = [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0xFF, 0xD9];
+        byte[] webpBytes =
+        [
+            (byte)'R', (byte)'I', (byte)'F', (byte)'F', 0x1A, 0x00, 0x00, 0x00,
+            (byte)'W', (byte)'E', (byte)'B', (byte)'P', (byte)'V', (byte)'P', (byte)'8', (byte)' '
+        ];
+
+        var cases = new (byte[] Bytes, string FileName, string Mime, string ExpectedContentType)[]
+        {
+            (pngBytes, "avatar.png", "image/png", "image/png"),
+            (jpgBytes, "avatar.jpg", "image/jpg", "image/jpeg"),
+            (webpBytes, "avatar.webp", "image/webp", "image/webp")
+        };
+
+        foreach (var (bytes, fileName, mime, expectedContentType) in cases)
+        {
+            using var fileContent = new ByteArrayContent(bytes);
+            fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse(mime);
+
+            using var form = new MultipartFormDataContent
+            {
+                { new StringContent("Avatar Writer"), "fullName" },
+                { new StringContent("Updated bio"), "bio" },
+                { new StringContent("false"), "removeAvatar" },
+                { fileContent, "profilePicture", fileName }
+            };
+
+            var updateRes = await client.PutAsync("/api/users/profile", form);
+            Assert.Equal(HttpStatusCode.OK, updateRes.StatusCode);
+
+            using var doc = JsonDocument.Parse(await updateRes.Content.ReadAsStringAsync());
+            var avatarUrl = doc.RootElement.GetProperty("data").GetProperty("profilePictureUrl").GetString();
+            Assert.False(string.IsNullOrWhiteSpace(avatarUrl));
+
+            var getAvatarRes = await client.GetAsync(avatarUrl);
+            Assert.Equal(HttpStatusCode.OK, getAvatarRes.StatusCode);
+            Assert.Equal(expectedContentType, getAvatarRes.Content.Headers.ContentType?.MediaType);
+        }
+    }
 }

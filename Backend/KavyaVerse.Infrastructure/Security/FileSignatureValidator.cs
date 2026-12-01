@@ -11,9 +11,10 @@ public static class FileSignatureValidator
 
     private static readonly Dictionary<string, string[]> AvatarMimeMap = new(StringComparer.OrdinalIgnoreCase)
     {
-        [".jpg"] = ["image/jpeg"],
-        [".jpeg"] = ["image/jpeg"],
-        [".png"] = ["image/png"]
+        [".jpg"] = ["image/jpeg", "image/jpg", "image/pjpeg"],
+        [".jpeg"] = ["image/jpeg", "image/jpg", "image/pjpeg"],
+        [".png"] = ["image/png", "image/x-png"],
+        [".webp"] = ["image/webp"]
     };
 
     private static readonly Dictionary<string, (string[] Mimes, UploadedFileKind Kind)> DocumentRules = new(StringComparer.OrdinalIgnoreCase)
@@ -39,10 +40,13 @@ public static class FileSignatureValidator
         }
 
         var extension = Path.GetExtension(fileName)?.ToLowerInvariant() ?? string.Empty;
+        var normalizedMime = (contentType ?? string.Empty).Split(';')[0].Trim();
         if (!AvatarMimeMap.TryGetValue(extension, out var allowedMimes) ||
-            !allowedMimes.Contains(contentType, StringComparer.OrdinalIgnoreCase))
+            (!string.IsNullOrWhiteSpace(normalizedMime) &&
+             !string.Equals(normalizedMime, "application/octet-stream", StringComparison.OrdinalIgnoreCase) &&
+             !allowedMimes.Contains(normalizedMime, StringComparer.OrdinalIgnoreCase)))
         {
-            throw new BadRequestException("Only JPG and PNG images are allowed.");
+            throw new BadRequestException("Only JPG, PNG, and WebP images are allowed.");
         }
 
         if (!await HasValidImageSignatureAsync(stream, extension, cancellationToken))
@@ -117,8 +121,8 @@ public static class FileSignatureValidator
     private static async Task<bool> HasValidImageSignatureAsync(Stream stream, string extension, CancellationToken cancellationToken)
     {
         if (stream.CanSeek) stream.Position = 0;
-        var header = new byte[8];
-        var bytesRead = await stream.ReadAsync(header.AsMemory(0, 8), cancellationToken);
+        var header = new byte[12];
+        var bytesRead = await stream.ReadAsync(header.AsMemory(0, 12), cancellationToken);
         if (stream.CanSeek) stream.Position = 0;
 
         return extension switch
@@ -127,6 +131,9 @@ public static class FileSignatureValidator
             ".png" => bytesRead >= 8 &&
                       header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47 &&
                       header[4] == 0x0D && header[5] == 0x0A && header[6] == 0x1A && header[7] == 0x0A,
+            ".webp" => bytesRead >= 12 &&
+                       header[0] == (byte)'R' && header[1] == (byte)'I' && header[2] == (byte)'F' && header[3] == (byte)'F' &&
+                       header[8] == (byte)'W' && header[9] == (byte)'E' && header[10] == (byte)'B' && header[11] == (byte)'P',
             _ => false
         };
     }

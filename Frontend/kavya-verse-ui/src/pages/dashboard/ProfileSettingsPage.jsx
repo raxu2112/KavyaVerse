@@ -9,6 +9,75 @@ import UserAvatar from '../../components/common/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 
+const MAX_RAW_AVATAR_BYTES = 15 * 1024 * 1024;
+const MAX_UPLOAD_AVATAR_BYTES = 4 * 1024 * 1024;
+const AVATAR_MAX_DIMENSION = 512;
+
+function loadImageElement(objectUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Could not read the selected image file.'));
+    img.src = objectUrl;
+  });
+}
+
+async function prepareAvatarFile(file) {
+  const isImageType =
+    file.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(file.name || '');
+  if (!isImageType) {
+    throw new Error('Please choose a JPG, PNG, or WebP image.');
+  }
+  if (file.size > MAX_RAW_AVATAR_BYTES) {
+    throw new Error('Image is too large. Please select an image under 15 MB.');
+  }
+
+  const tempUrl = URL.createObjectURL(file);
+  try {
+    const img = await loadImageElement(tempUrl);
+    const scale = Math.min(1, AVATAR_MAX_DIMENSION / Math.max(img.width || 1, img.height || 1));
+    const width = Math.max(1, Math.round((img.width || AVATAR_MAX_DIMENSION) * scale));
+    const height = Math.max(1, Math.round((img.height || AVATAR_MAX_DIMENSION) * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return file;
+    }
+
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const outputMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+    const outputExt = outputMime === 'image/png' ? '.png' : '.jpg';
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob(resolve, outputMime, outputMime === 'image/jpeg' ? 0.88 : undefined)
+    );
+
+    if (!blob) {
+      return file;
+    }
+
+    if (blob.size > MAX_UPLOAD_AVATAR_BYTES && outputMime === 'image/png') {
+      const jpegBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+      if (jpegBlob && jpegBlob.size <= MAX_UPLOAD_AVATAR_BYTES) {
+        const baseName = (file.name || 'avatar').replace(/\.[^.]+$/, '');
+        return new File([jpegBlob], `${baseName}.jpg`, { type: 'image/jpeg' });
+      }
+    }
+
+    if (blob.size > MAX_UPLOAD_AVATAR_BYTES) {
+      throw new Error('Processed image is still too large. Please choose a smaller photo.');
+    }
+
+    const baseName = (file.name || 'avatar').replace(/\.[^.]+$/, '');
+    return new File([blob], `${baseName}${outputExt}`, { type: outputMime });
+  } finally {
+    URL.revokeObjectURL(tempUrl);
+  }
+}
+
 export default function ProfileSettingsPage() {
   const { setUser, refreshCurrentUser } = useAuth();
   const { applyThemePreference } = useTheme();
@@ -67,17 +136,25 @@ export default function ProfileSettingsPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const handleAvatarChange = (e) => {
+  const handleAvatarChange = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    if (avatarObjectUrlRef.current) {
-      URL.revokeObjectURL(avatarObjectUrlRef.current);
+
+    setStatusMessage({ type: '', text: '' });
+    try {
+      const preparedFile = await prepareAvatarFile(file);
+      if (avatarObjectUrlRef.current) {
+        URL.revokeObjectURL(avatarObjectUrlRef.current);
+      }
+      const url = URL.createObjectURL(preparedFile);
+      avatarObjectUrlRef.current = url;
+      setNewAvatarFile(preparedFile);
+      setNewAvatarPreview(url);
+      setProfileForm((prev) => ({ ...prev, removeAvatar: false }));
+    } catch (err) {
+      setStatusMessage({ type: 'error', text: err.message || 'Could not process the selected image.' });
     }
-    const url = URL.createObjectURL(file);
-    avatarObjectUrlRef.current = url;
-    setNewAvatarFile(file);
-    setNewAvatarPreview(url);
-    setProfileForm((prev) => ({ ...prev, removeAvatar: false }));
   };
 
   const handleProfileSave = async (e) => {
@@ -205,7 +282,12 @@ export default function ProfileSettingsPage() {
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#C8A569] px-4 py-2 text-xs font-semibold hover:bg-[#FBF4DF] dark:border-[#4B3621] dark:hover:bg-[#2A1E15]">
               <ImagePlus className="h-4 w-4" />
               Change Photo
-              <input type="file" accept=".jpg,.jpeg,.png" onChange={handleAvatarChange} className="hidden" />
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
             </label>
             {(currentAvatar || newAvatarPreview) && (
               <button

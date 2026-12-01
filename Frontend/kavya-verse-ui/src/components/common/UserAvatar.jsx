@@ -1,4 +1,12 @@
+import { useEffect, useState } from 'react';
+
 export default function UserAvatar({ src, name = 'User', size = 'md' }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [src]);
+
   const sizes = {
     sm: 'h-8 w-8 text-xs',
     md: 'h-10 w-10 text-sm',
@@ -13,11 +21,12 @@ export default function UserAvatar({ src, name = 'User', size = 'md' }) {
     .map((part) => part[0]?.toUpperCase())
     .join('') || 'K';
 
-  if (src) {
+  if (src && !imgFailed) {
     return (
       <img
         src={src}
         alt={name}
+        onError={() => setImgFailed(true)}
         className={`${sizes[size] || sizes.md} rounded-full border-2 border-[#C8A569] object-cover dark:border-[#5A4223]`}
       />
     );
